@@ -32,12 +32,27 @@ Never rinse the noodles: their starch glues the sauce on. No peanut
 butter? Use 2 tbsp tahini, same ratio."""
 
 
+def check_card(text):
+    """Guard the card's required sections before it ships."""
+    for section in ("INGREDIENTS", "METHOD", "PRO TIP"):
+        if section not in text:
+            raise SystemExit("recipe card is missing section: " + section)
+    steps = [line for line in text.splitlines() if line[:2] in ("1.", "2.", "3.", "4.")]
+    if len(steps) < 3:
+        raise SystemExit("recipe card needs at least three method steps")
+
+
 def main():
+    check_card(CARD)
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
     with open(path, "w", encoding="utf-8") as handle:
         handle.write(CARD)
+    with open(path, encoding="utf-8") as handle:
+        if handle.read() != CARD:
+            raise SystemExit("written card does not match the source card")
+    print("wrote %s (%d chars)" % (path, len(CARD)))
     return 0
 
 
